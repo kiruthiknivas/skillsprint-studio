@@ -17,10 +17,13 @@ def send_otp_email(recipient_email: str, recipient_name: str, otp_code: str, pur
     Send OTP code via SMTP if configured, or return dev mode instructions.
     Returns (success, message, extra_info).
     """
+    # Read SMTP credentials with multi-alias support
+    smtp_user = os.environ.get("SMTP_EMAIL", "").strip() or os.environ.get("GMAIL_SENDER", "").strip()
+    smtp_password = os.environ.get("SMTP_PASSWORD", "").strip() or os.environ.get("GMAIL_APP_PASSWORD", "").strip()
     smtp_server = os.environ.get("SMTP_SERVER", "").strip()
+    if not smtp_server and smtp_user:
+        smtp_server = "smtp.gmail.com"
     smtp_port = int(os.environ.get("SMTP_PORT", 587))
-    smtp_user = os.environ.get("SMTP_EMAIL", "").strip()
-    smtp_password = os.environ.get("SMTP_PASSWORD", "").strip()
 
     is_pwd_reset = "password" in purpose.lower()
     subject = f"Your SkillSprint Password Reset Code: {otp_code}" if is_pwd_reset else f"Your SkillSprint Verification Code: {otp_code}"
